@@ -3,4 +3,10 @@
 
 [registries]
 crates-io = { index = "https://github.com/rust-lang/crates.io-index" }
-globus = { index = "sparse+https://globus.jfrog.io/artifactory/api/cargo/globus-cargo-local/index/" }
+# Internal crates are not delayed.
+globus = { index = "sparse+https://globus.jfrog.io/artifactory/api/cargo/globus-cargo-local/index/", min-publish-age = "0 days" }
+
+# Dependency cooldown: resolve only crates published at least 7 days ago
+# (globusmedical/DevOps-Tools#162). Needs Cargo 1.100 or later; older Cargo ignores it.
+[registry]
+global-min-publish-age = "7 days"
