@@ -64,9 +64,10 @@ jobs:
 
   # Tags a merge to main-gm with gm/v{x.y.z} from Cargo.toml, which starts release.yml and
   # publish-crate.yml.
-  # The tag is pushed with the GH_PAT_REPO_ACCESS secret (a PAT with contents:write): a push made
-  # with GITHUB_TOKEN starts no workflow. Checkout must not persist its credentials, because git
-  # would send the persisted GITHUB_TOKEN header on the push in place of the PAT.
+  # The tag is pushed over SSH with GM_TAG_DEPLOY_KEY, a write deploy key of this repository: a
+  # push made with GITHUB_TOKEN starts no workflow, and the org gm-release-tags secrets do not
+  # reach a public repository. Checkout must not persist its credentials, so the push uses only
+  # the deploy key.
   tag-release:
     if: github.event_name == 'push' && github.ref_name == 'main-gm'
     needs: [fmt, deny, typos]
@@ -103,14 +104,24 @@ jobs:
         if: steps.check_tag.outputs.exists == 'false'
         shell: bash
         env:
-          GIT_PAT: ${{ secrets.GH_PAT_REPO_ACCESS }}
+          TAG_DEPLOY_KEY: ${{ secrets.GM_TAG_DEPLOY_KEY }}
         run: |
-          if [ -z "${GIT_PAT}" ]; then
-            echo "::warning title=Missing GH_PAT_REPO_ACCESS secret::A PAT is required so the gm/v* tag push triggers release.yml. Without it, the tag was NOT pushed."
+          if [ -z "${TAG_DEPLOY_KEY}" ]; then
+            echo "::warning title=Missing GM_TAG_DEPLOY_KEY secret::A write deploy key is required so the gm/v* tag push triggers release.yml. Without it, the tag was NOT pushed."
             exit 0
           fi
           TAG="gm/v${{ steps.version.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag "$TAG"
-          git push "https://x-access-token:${GIT_PAT}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG"
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          (umask 077; printf '%s\n' "$TAG_DEPLOY_KEY" > "$ssh_dir/key")
+          # github.com host keys from GET /meta; update them if GitHub rotates a key.
+          cat > "$ssh_dir/known_hosts" <<'EOF'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+          EOF
+          GIT_SSH_COMMAND="ssh -i \"$ssh_dir/key\" -o IdentitiesOnly=yes -o UserKnownHostsFile=\"$ssh_dir/known_hosts\" -o StrictHostKeyChecking=yes" \
+            git push "git@github.com:${GITHUB_REPOSITORY}.git" "refs/tags/$TAG"
