@@ -1,0 +1,42 @@
+# Dependabot keeps every lockfile current, including indirect dependencies,
+# and waits seven days before proposing a public release
+# (deps.dependabot, globusmedical/DevOps-Tools#162).
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-type: all
+    cooldown:
+      default-days: 7
+      exclude:
+        - "gm_*"
+        - "gm-*"
+    groups:
+      cargo:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      exclude:
+        - "globusmedical/*"
+    groups:
+      github_actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
