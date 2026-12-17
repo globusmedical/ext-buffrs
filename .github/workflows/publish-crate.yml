@@ -70,7 +70,7 @@ jobs:
         echo "version=${TAG#gm/v}" >> "$GITHUB_OUTPUT"
 
     - name: Checkout the release tag
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         ref: refs/tags/${{ steps.tag.outputs.tag }}
 
