@@ -18,14 +18,14 @@ jobs:
   fmt:
     runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - run: rustup update && rustup component add rustfmt
       - run: cargo fmt --check --all
 
   # clippy:
   #   runs-on: ubuntu-latest
   #   steps:
-  #     - uses: actions/checkout@v3
+  #     - uses: actions/checkout@v7
   #     - run: rustup update && rustup component add clippy
   #     - name: Install Protoc
   #       uses: arduino/setup-protoc@v2
@@ -35,7 +35,7 @@ jobs:
   deny:
     runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - run: rustup update
       - uses: Swatinem/rust-cache@v2
       - run: cargo install cargo-deny || true
@@ -44,7 +44,7 @@ jobs:
   # test:
   #   runs-on: ubuntu-latest
   #   steps:
-  #     - uses: actions/checkout@v3
+  #     - uses: actions/checkout@v7
   #       with:
   #         lfs: 'true'
   #     - run: rustup update
@@ -60,7 +60,7 @@ jobs:
   typos:
     runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
       - run: cargo install typos-cli@=1.16.26 --locked || true
       - run: typos
@@ -78,7 +78,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
