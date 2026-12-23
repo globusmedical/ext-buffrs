@@ -11,9 +11,12 @@ on:
 env:
   MINIMUM_LINE_COVERAGE_PERCENT: 35
 
+# The organization's IP allow list blocks standard runners from private and internal repositories,
+# and the fixed-address pool does not serve public ones. The runs-on expressions pick the runner
+# that works for the repository's current visibility.
 jobs:
   fmt:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v3
       - run: rustup update && rustup component add rustfmt
@@ -30,7 +33,7 @@ jobs:
   #     - run: cargo clippy --lib --bins --workspace --all-features -- -D warnings -D clippy::all
 
   deny:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v3
       - run: rustup update
@@ -55,7 +58,7 @@ jobs:
   #         RUST_BACKTRACE: 1
 
   typos:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v3
       - uses: Swatinem/rust-cache@v2
@@ -71,7 +74,7 @@ jobs:
   tag-release:
     if: github.event_name == 'push' && github.ref_name == 'main-gm'
     needs: [fmt, deny, typos]
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     permissions:
       contents: read
     steps:

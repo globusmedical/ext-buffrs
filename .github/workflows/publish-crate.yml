@@ -40,10 +40,13 @@ env:
   CRATE_NAME: buffrs
   REGISTRY_NAME: globus
 
+# The organization's IP allow list blocks standard runners from private and internal repositories,
+# and the fixed-address pool does not serve public ones. The runs-on expressions pick the runner
+# that works for the repository's current visibility.
 jobs:
   publish:
     name: publish
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     # The registry index and publish token are secrets of this environment,
     # which only runs for gm/v* tags and for dispatches from main-gm, so no
     # other workflow or ref of this public repository can read the token.

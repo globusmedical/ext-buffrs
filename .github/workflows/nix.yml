@@ -8,12 +8,12 @@ on:
   # pull_request:  # Disabled - Nix checks are slow and often timeout
   workflow_dispatch:
 
+# The organization's IP allow list blocks standard runners from private and internal repositories,
+# and the fixed-address pool does not serve public ones. The runs-on expressions pick the runner
+# that works for the repository's current visibility.
 jobs:
   check:
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v3
       - uses: DeterminateSystems/nix-installer-action@main

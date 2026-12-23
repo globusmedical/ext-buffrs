@@ -14,13 +14,16 @@ permissions:
 env:
   PROJECT_NAME: buffrs
 
+# The organization's IP allow list blocks standard runners from private and internal repositories,
+# and the fixed-address pool does not serve public ones. The runs-on expressions pick the runner
+# that works for the repository's current visibility.
 jobs:
   # The create-release job runs purely to initialize the GitHub release itself,
   # and names the release after the `x.y.z` tag that was pushed. It's separate
   # from building the release so that we only create the release once.
   create-release:
     name: create-release
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Get the release version from the tag
@@ -48,7 +51,8 @@ jobs:
   build-release:
     name: build-release
     needs: ['create-release']
-    runs-on: ${{ matrix.os }}
+    # matrix.os stays the platform name that the steps below test.
+    runs-on: ${{ github.event.repository.private && fromJSON(matrix.os == 'windows-latest' && '{"group":"hosted-static","labels":["windows-4core-2025"]}' || '{"group":"hosted-static","labels":["linux-2core-2404"]}') || matrix.os }}
     env:
       PROJECT_NAME: buffrs
       # For some builds, we use cross to test on 32-bit and big-endian
