@@ -15,7 +15,7 @@ jobs:
   check:
     runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - uses: DeterminateSystems/flake-checker-action@main

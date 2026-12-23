@@ -25,7 +25,7 @@ jobs:
     name: create-release
     runs-on: ${{ github.event.repository.private && fromJSON('{"group":"hosted-static","labels":["linux-2core-2404"]}') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get the release version from the tag
         if: env.VERSION == ''
         run: echo "VERSION=${{ github.ref_name }}" >> $GITHUB_ENV
@@ -92,7 +92,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Install packages (Ubuntu)
       if: matrix.os == 'ubuntu-latest'
